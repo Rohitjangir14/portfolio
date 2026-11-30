@@ -62,7 +62,7 @@
   const projectOrder = ['finance', 'telecom', 'reel', 'thinking'];
   const projectNames = {
     finance: 'Finance Automation Platform', telecom: 'Shree Balajee Telecom',
-    reel: 'Vertical Video Generator', thinking: 'AI Thinking Assistant'
+    reel: 'Neptune Edit Studio', thinking: 'AI Thinking Assistant'
   };
   const tabs = [...document.querySelectorAll('[data-project]')];
   const panels = [...document.querySelectorAll('[data-project-panel]')];
