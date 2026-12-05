@@ -10,6 +10,7 @@
   };
   window.addEventListener('load', () => window.setTimeout(dismissPreloader, reducedMotion ? 0 : 260), { once: true });
   window.setTimeout(dismissPreloader, 1800);
+  if (preloader) preloader.hidden = false;
 
   document.querySelectorAll('[data-year]').forEach((node) => { node.textContent = new Date().getFullYear(); });
 
@@ -31,6 +32,7 @@
         navToggle.focus();
       }
     });
+    navToggle.closest('.nav-shell')?.classList.add('has-menu');
   }
 
   const reveals = [...document.querySelectorAll('.reveal')];
@@ -40,11 +42,15 @@
     const observer = new IntersectionObserver((entries, revealObserver) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
+        entry.target.classList.remove('is-pending');
         entry.target.classList.add('is-visible');
         revealObserver.unobserve(entry.target);
       });
     }, { threshold: .12 });
-    reveals.forEach((node) => observer.observe(node));
+    reveals.forEach((node) => {
+      observer.observe(node);
+      node.classList.add('is-pending');
+    });
   }
 
   const heroPoster = document.querySelector('.hero-poster');
@@ -112,7 +118,14 @@
       }, 260);
     };
 
-    activateProject(location.hash.slice(1), { updateHash: !projectOrder.includes(location.hash.slice(1)) });
+    const main = document.querySelector('#main');
+    document.querySelector('.skip-link')?.addEventListener('click', (event) => {
+      event.preventDefault();
+      main.focus({ preventScroll: true });
+      main.scrollIntoView();
+    });
+
+    activateProject(location.hash.slice(1), { updateHash: !location.hash });
     tabs.forEach((tab) => {
       tab.addEventListener('click', () => transitionTo(tab.dataset.project));
       tab.addEventListener('keydown', (event) => {
@@ -123,7 +136,10 @@
         transitionTo(projectOrder[(index + step + projectOrder.length) % projectOrder.length], { focus: true });
       });
     });
-    window.addEventListener('hashchange', () => transitionTo(location.hash.slice(1), { updateHash: false }));
+    window.addEventListener('hashchange', () => {
+      const project = location.hash.slice(1);
+      if (!project || projectOrder.includes(project)) transitionTo(project, { updateHash: false });
+    });
     document.querySelector('[data-project-prev]')?.addEventListener('click', () => {
       const current = document.querySelector('[data-project][aria-selected="true"]')?.dataset.project || projectOrder[0];
       const index = projectOrder.indexOf(current);
